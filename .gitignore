@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# Data
+data/raw/
+data/interim/
+*.parquet
+!data/holding_companies.yaml
+!data/sample/**/*.yaml
+!data/sample/**/*.csv
+!data/sample/**/*.json
+
+# Artifacts
+*.log
+.cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.pytest_cache/

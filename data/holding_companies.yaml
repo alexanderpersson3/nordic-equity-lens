@@ -1,0 +1,533 @@
+# Nordic Holding-Company Ownership Tree
+# ======================================
+#
+# Schema (Pydantic models live in src/nordic_equity_lens/holdings.py):
+#   holding_companies: list[Holder]
+#     - id: str slug, unique
+#       name: str, official name
+#       ticker: str | null (null for unlisted holders)
+#       country: str, ISO country name
+#       sphere: str, label for the "control sphere" this holder belongs to
+#       type: investment_company | holding_company | family_office | state | foundation
+#       description: str, 1-2 sentences
+#       stakes: list[Stake]
+#         - company: str, official company name
+#           tickers: list[str], primary listing first; multiple entries for dual-class
+#           sector: GICS sector name
+#           voting_pct: float, 0-100, % of voting rights
+#           capital_pct: float, 0-100, % of share capital (≠ voting_pct under dual-class)
+#           last_updated: ISO date (YYYY-MM-DD) of the source disclosure
+#           source: human-readable citation string
+#           notes: optional caveat string
+#
+# DATA FRESHNESS:
+#   Ownership stakes shift each quarter as positions are added or sold.
+#   Each entry carries last_updated + source. Users should cross-reference
+#   the latest annual report / Finansinspektionen insynsregister entry
+#   before any trading decision. This file is a research baseline, not a
+#   real-time feed.
+#
+# SCOPE (first release):
+#   - 5 major Swedish "spheres": Investor AB, Industrivärden, Latour,
+#     Lundbergföretagen, Kinnevik
+#   - 2 Norwegian: Aker ASA, Schibsted ASA
+#   - 2 Danish: A.P. Møller Holding, Carlsbergfondet
+#   - 1 Finnish: Solidium Oy
+#   Total: 10 holders, ~50 listed stakes.
+#
+# ROADMAP:
+#   - Full Wallenberg sphere (Patricia Industries subsidiaries)
+#   - Lundin family (Lundin Energy, Lundin Mining, Lundin Gold)
+#   - Family-controlled mid-caps below 20% voting threshold
+#   - Cross-holding edges (Lundberg → Industrivärden → Volvo is a 2-hop chain
+#     currently flattened into separate top-level holders)
+
+holding_companies:
+
+  # =====================================================================
+  # SWEDEN
+  # =====================================================================
+
+  - id: investor_ab
+    name: Investor AB
+    ticker: INVE-B.ST
+    country: Sweden
+    sphere: Wallenberg
+    type: investment_company
+    description: >
+      The flagship investment vehicle of the Wallenberg family, founded in
+      1916 by André Oscar Wallenberg. Controls major Swedish/Nordic
+      industrials and financials through both listed and unlisted holdings.
+    stakes:
+      - company: Atlas Copco AB
+        tickers: [ATCO-A.ST, ATCO-B.ST]
+        sector: Industrials
+        voting_pct: 22.3
+        capital_pct: 16.8
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+      - company: ABB Ltd
+        tickers: [ABB.ST, ABB]
+        sector: Industrials
+        voting_pct: 11.9
+        capital_pct: 11.9
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+      - company: AstraZeneca PLC
+        tickers: [AZN.ST, AZN]
+        sector: Health Care
+        voting_pct: 4.2
+        capital_pct: 4.2
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+        notes: Single-class structure; voting equals capital
+      - company: SEB - Skandinaviska Enskilda Banken
+        tickers: [SEB-A.ST, SEB-C.ST]
+        sector: Financials
+        voting_pct: 20.8
+        capital_pct: 20.8
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+      - company: Ericsson
+        tickers: [ERIC-A.ST, ERIC-B.ST]
+        sector: Information Technology
+        voting_pct: 21.5
+        capital_pct: 7.2
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+        notes: Strong dual-class effect — controls voting with limited capital
+      - company: SAAB AB
+        tickers: [SAAB-B.ST]
+        sector: Industrials
+        voting_pct: 30.0
+        capital_pct: 11.1
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+      - company: Electrolux AB
+        tickers: [ELUX-A.ST, ELUX-B.ST]
+        sector: Consumer Discretionary
+        voting_pct: 28.7
+        capital_pct: 16.7
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+      - company: Epiroc AB
+        tickers: [EPI-A.ST, EPI-B.ST]
+        sector: Industrials
+        voting_pct: 22.3
+        capital_pct: 16.7
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+        notes: Spun off from Atlas Copco in 2018
+      - company: Husqvarna AB
+        tickers: [HUSQ-A.ST, HUSQ-B.ST]
+        sector: Consumer Discretionary
+        voting_pct: 33.6
+        capital_pct: 16.7
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+      - company: Nasdaq Inc
+        tickers: [NDAQ]
+        sector: Financials
+        voting_pct: 10.7
+        capital_pct: 10.7
+        last_updated: 2024-12-31
+        source: Investor AB Annual Report 2024
+        notes: US-listed; single class
+
+  - id: industrivarden
+    name: AB Industrivärden
+    ticker: INDU-C.ST
+    country: Sweden
+    sphere: Handelsbanken
+    type: investment_company
+    description: >
+      Listed investment company founded in 1944, holding industrial-sector
+      core positions with very long horizons. Itself controlled in turn by
+      L E Lundbergföretagen (~30% voting).
+    stakes:
+      - company: Volvo AB
+        tickers: [VOLV-A.ST, VOLV-B.ST]
+        sector: Industrials
+        voting_pct: 26.4
+        capital_pct: 7.0
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+        notes: Heavy dual-class effect; A shares carry 10x voting
+      - company: Sandvik AB
+        tickers: [SAND.ST]
+        sector: Industrials
+        voting_pct: 13.5
+        capital_pct: 13.5
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+      - company: Svenska Handelsbanken
+        tickers: [SHB-A.ST, SHB-B.ST]
+        sector: Financials
+        voting_pct: 10.3
+        capital_pct: 10.3
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+      - company: Essity AB
+        tickers: [ESSITY-A.ST, ESSITY-B.ST]
+        sector: Consumer Staples
+        voting_pct: 30.4
+        capital_pct: 11.7
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+      - company: SCA - Svenska Cellulosa
+        tickers: [SCA-A.ST, SCA-B.ST]
+        sector: Materials
+        voting_pct: 31.0
+        capital_pct: 11.9
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+      - company: Skanska AB
+        tickers: [SKA-A.ST, SKA-B.ST]
+        sector: Industrials
+        voting_pct: 23.8
+        capital_pct: 9.0
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+      - company: Ericsson
+        tickers: [ERIC-A.ST, ERIC-B.ST]
+        sector: Information Technology
+        voting_pct: 15.1
+        capital_pct: 2.6
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+        notes: Co-controls Ericsson with Investor AB
+      - company: Alleima AB
+        tickers: [ALLEI.ST]
+        sector: Materials
+        voting_pct: 13.5
+        capital_pct: 13.5
+        last_updated: 2024-12-31
+        source: Industrivärden Annual Report 2024
+        notes: Spun off from Sandvik in 2022
+
+  - id: latour
+    name: Investment AB Latour
+    ticker: LATO-B.ST
+    country: Sweden
+    sphere: Douglas
+    type: investment_company
+    description: >
+      Listed mixed investment company controlled by the Gustaf Douglas
+      family. Operates with both a listed-equity portfolio and wholly-owned
+      industrial businesses.
+    stakes:
+      - company: Assa Abloy AB
+        tickers: [ASSA-B.ST]
+        sector: Industrials
+        voting_pct: 9.5
+        capital_pct: 3.0
+        last_updated: 2024-12-31
+        source: Latour Annual Report 2024
+      - company: Sweco AB
+        tickers: [SWEC-A.ST, SWEC-B.ST]
+        sector: Industrials
+        voting_pct: 30.8
+        capital_pct: 16.8
+        last_updated: 2024-12-31
+        source: Latour Annual Report 2024
+      - company: Securitas AB
+        tickers: [SECU-B.ST]
+        sector: Industrials
+        voting_pct: 10.1
+        capital_pct: 4.3
+        last_updated: 2024-12-31
+        source: Latour Annual Report 2024
+      - company: Tomra Systems ASA
+        tickers: [TOM.OL]
+        sector: Industrials
+        voting_pct: 30.7
+        capital_pct: 30.7
+        last_updated: 2024-12-31
+        source: Latour Annual Report 2024
+        notes: Norwegian-listed; recycling and reverse-vending; single-class
+      - company: Fagerhult AB
+        tickers: [FAG.ST]
+        sector: Industrials
+        voting_pct: 48.6
+        capital_pct: 48.6
+        last_updated: 2024-12-31
+        source: Latour Annual Report 2024
+      - company: Nederman Holding AB
+        tickers: [NMAN.ST]
+        sector: Industrials
+        voting_pct: 30.0
+        capital_pct: 30.0
+        last_updated: 2024-12-31
+        source: Latour Annual Report 2024
+
+  - id: lundbergforetagen
+    name: L E Lundbergföretagen AB
+    ticker: LUND-B.ST
+    country: Sweden
+    sphere: Lundberg
+    type: investment_company
+    description: >
+      Mixed investment + real estate holding controlled by the Lundberg
+      family (Fredrik Lundberg). Notable for controlling Industrivärden
+      (~30% voting), which effectively layers control over Volvo, Sandvik,
+      Handelsbanken, and other Industrivärden portfolio companies.
+    stakes:
+      - company: Holmen AB
+        tickers: [HOLM-A.ST, HOLM-B.ST]
+        sector: Materials
+        voting_pct: 52.0
+        capital_pct: 31.5
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+      - company: Hufvudstaden AB
+        tickers: [HUFV-A.ST, HUFV-C.ST]
+        sector: Real Estate
+        voting_pct: 88.0
+        capital_pct: 45.5
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+      - company: AB Industrivärden
+        tickers: [INDU-A.ST, INDU-C.ST]
+        sector: Financials
+        voting_pct: 30.0
+        capital_pct: 16.8
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+        notes: |
+          Layered-control structure: Lundberg controls Industrivärden,
+          which in turn holds Volvo, Sandvik, Handelsbanken etc. This
+          is the classic Swedish "pyramid" voting arrangement.
+      - company: Indutrade AB
+        tickers: [INDT.ST]
+        sector: Industrials
+        voting_pct: 26.6
+        capital_pct: 26.6
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+      - company: Husqvarna AB
+        tickers: [HUSQ-A.ST, HUSQ-B.ST]
+        sector: Consumer Discretionary
+        voting_pct: 13.7
+        capital_pct: 9.6
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+      - company: Skanska AB
+        tickers: [SKA-A.ST, SKA-B.ST]
+        sector: Industrials
+        voting_pct: 11.6
+        capital_pct: 4.4
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+      - company: Svenska Handelsbanken
+        tickers: [SHB-A.ST, SHB-B.ST]
+        sector: Financials
+        voting_pct: 11.6
+        capital_pct: 11.6
+        last_updated: 2024-12-31
+        source: Lundbergföretagen Annual Report 2024
+
+  - id: kinnevik
+    name: Kinnevik AB
+    ticker: KINV-B.ST
+    country: Sweden
+    sphere: Stenbeck
+    type: investment_company
+    description: >
+      Originally a Stenbeck-family-controlled industrial conglomerate that
+      pivoted to a growth-equity investor focused on digital health,
+      consumer, and software through the 2020s. Now holds mostly unlisted
+      growth stakes plus a small set of listed positions.
+    stakes:
+      - company: Tele2 AB
+        tickers: [TEL2-A.ST, TEL2-B.ST]
+        sector: Communication Services
+        voting_pct: 18.2
+        capital_pct: 8.1
+        last_updated: 2024-12-31
+        source: Kinnevik Annual Report 2024
+        notes: |
+          Historically Kinnevik's flagship; capital stake reduced over
+          the last decade as Kinnevik pivoted to private growth equity.
+
+  # =====================================================================
+  # NORWAY
+  # =====================================================================
+
+  - id: aker_asa
+    name: Aker ASA
+    ticker: AKER.OL
+    country: Norway
+    sphere: Røkke
+    type: investment_company
+    description: >
+      Industrial investment company controlled by Kjell Inge Røkke
+      (~67% via TRG Holding). Heavily concentrated in energy and
+      industrial-tech adjacent to oil-services.
+    stakes:
+      - company: Aker BP ASA
+        tickers: [AKRBP.OL]
+        sector: Energy
+        voting_pct: 21.2
+        capital_pct: 21.2
+        last_updated: 2024-12-31
+        source: Aker ASA Q4 2024 Report
+      - company: Aker Solutions ASA
+        tickers: [AKSO.OL]
+        sector: Energy
+        voting_pct: 39.9
+        capital_pct: 39.9
+        last_updated: 2024-12-31
+        source: Aker ASA Q4 2024 Report
+      - company: Aker Carbon Capture ASA
+        tickers: [ACC.OL]
+        sector: Industrials
+        voting_pct: 47.7
+        capital_pct: 47.7
+        last_updated: 2024-12-31
+        source: Aker ASA Q4 2024 Report
+      - company: Aker Horizons ASA
+        tickers: [AKH.OL]
+        sector: Utilities
+        voting_pct: 73.3
+        capital_pct: 73.3
+        last_updated: 2024-12-31
+        source: Aker ASA Q4 2024 Report
+        notes: Aker Horizons holds renewable-energy and green-industry subsidiaries
+
+  - id: schibsted
+    name: Schibsted ASA
+    ticker: SCHA.OL
+    country: Norway
+    sphere: Tinius Trust
+    type: holding_company
+    description: >
+      Norwegian media + online-marketplaces group controlled by the Tinius
+      Trust (Tinius-stiftelsen). Operates marketplaces across the Nordics
+      and continues to spin off / consolidate digital-services subsidiaries.
+    stakes:
+      - company: Adevinta ASA
+        tickers: [ADE.OL]
+        sector: Communication Services
+        voting_pct: 0.0
+        capital_pct: 14.0
+        last_updated: 2024-04-30
+        source: Schibsted public announcements
+        notes: |
+          Adevinta was acquired by a Permira/Blackstone/Schibsted consortium
+          in April 2024 and is no longer listed. Schibsted retains ~14%
+          stake in the now-private entity; voting % is governed by the
+          consortium's shareholders' agreement and is effectively zero
+          for unilateral control purposes.
+
+  # =====================================================================
+  # DENMARK
+  # =====================================================================
+
+  - id: ap_moller_holding
+    name: A.P. Møller Holding A/S
+    ticker: null
+    country: Denmark
+    sphere: Møller
+    type: family_office
+    description: >
+      Privately held investment holding company of the A.P. Møller (Maersk)
+      family. Not listed; controls the family's stake in Maersk and a
+      diversified portfolio of private and listed positions.
+    stakes:
+      - company: A.P. Møller-Maersk A/S
+        tickers: [MAERSK-A.CO, MAERSK-B.CO]
+        sector: Industrials
+        voting_pct: 51.5
+        capital_pct: 41.5
+        last_updated: 2024-12-31
+        source: A.P. Møller-Maersk Annual Report 2024 — major shareholders list
+        notes: Combined holding through A.P. Møller Holding plus related foundations
+
+  - id: carlsberg_foundation
+    name: Carlsbergfondet (Carlsberg Foundation)
+    ticker: null
+    country: Denmark
+    sphere: Carlsberg
+    type: foundation
+    description: >
+      Independent foundation founded in 1876 by J.C. Jacobsen. Statutorily
+      required to hold a majority of Carlsberg A/S voting rights, ensuring
+      the brewery cannot be acquired against the foundation's wishes.
+    stakes:
+      - company: Carlsberg A/S
+        tickers: [CARL-A.CO, CARL-B.CO]
+        sector: Consumer Staples
+        voting_pct: 75.0
+        capital_pct: 30.3
+        last_updated: 2024-12-31
+        source: Carlsberg A/S Annual Report 2024 — ownership disclosure
+        notes: |
+          The voting-vs-capital gap (75/30) is the largest in the dataset;
+          the foundation cannot under its charter reduce voting share below
+          51%, making Carlsberg structurally takeover-proof.
+
+  # =====================================================================
+  # FINLAND
+  # =====================================================================
+
+  - id: solidium
+    name: Solidium Oy
+    ticker: null
+    country: Finland
+    sphere: Finnish State
+    type: state
+    description: >
+      Wholly state-owned holding company managing the Finnish state's
+      minority shareholdings in publicly listed companies of national
+      strategic interest. Created in 2008 to consolidate scattered state
+      holdings under a single mandate.
+    stakes:
+      - company: Stora Enso Oyj
+        tickers: [STERV.HE]
+        sector: Materials
+        voting_pct: 10.7
+        capital_pct: 10.7
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
+      - company: Outokumpu Oyj
+        tickers: [OUT1V.HE]
+        sector: Materials
+        voting_pct: 21.7
+        capital_pct: 21.7
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
+      - company: Sampo Plc
+        tickers: [SAMPO.HE]
+        sector: Financials
+        voting_pct: 8.1
+        capital_pct: 8.1
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
+      - company: Elisa Oyj
+        tickers: [ELISA.HE]
+        sector: Communication Services
+        voting_pct: 10.0
+        capital_pct: 10.0
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
+      - company: Nokia Oyj
+        tickers: [NOKIA.HE]
+        sector: Information Technology
+        voting_pct: 5.2
+        capital_pct: 5.2
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
+      - company: Metso Oyj
+        tickers: [METSO.HE]
+        sector: Industrials
+        voting_pct: 14.5
+        capital_pct: 14.5
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
+      - company: Kemira Oyj
+        tickers: [KEMIRA.HE]
+        sector: Materials
+        voting_pct: 10.1
+        capital_pct: 10.1
+        last_updated: 2024-12-31
+        source: Solidium Annual Report 2024
